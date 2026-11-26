@@ -35,6 +35,15 @@ def main():
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text)
     os.chmod(path, 0o644)
+    # Read-back verification guard: confirm the bytes on disk are exactly
+    # the intended line, and that the entry stays within 1..200 characters.
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != text.encode("utf-8"):
+        raise SystemExit("output bytes do not match the intended entry")
+    decoded = written.decode("utf-8")
+    if not (1 <= len(decoded) <= 200) or not decoded.strip():
+        raise SystemExit("written entry must be 1..200 non-blank characters")
 
 
 if __name__ == "__main__":
